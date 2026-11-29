@@ -10,6 +10,8 @@
   <meta name="theme-color" content="#FFF8FA" />
   <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="" />
   <link id="favicon" rel="icon" type="image/png" href="" />
+  <link rel="manifest" href="./manifest.json" />
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <style>
     :root {
       --bg: #FFF8FA;
@@ -2681,9 +2683,9 @@
   <!-- MODAL PENGINGAT H-7 & JATUH TEMPO KEMBALI SEWA H+3 -->
   <div id="reminder-modal" class="modal-backdrop" onclick="if(event.target===this) closeReminderModal()">
     <div class="modal">
-      <h3>Pengingat Pesanan &amp; Jadwal Kembali Sewa</h3>
+      <h3>Pengingat Pesanan Siap / Diserahkan (H-7 s/d H-1)</h3>
       <p style="font-size:12.5px; color:var(--text-muted); margin:0 0 12px;">
-        Daftar pesanan yang jadwal kirimnya dalam <strong>7 hari ke depan</strong> serta barang sewaan yang harus kembali maksimal <strong>H+3</strong>.
+        Daftar pesanan aktif yang harus siap atau diserahkan dalam <strong>H-7 sampai H-1</strong> ke depan.
       </p>
       <div id="reminder-list-modal"></div>
       <button type="button" class="btn-primary" style="margin-top:8px;" onclick="closeReminderModal()">Tutup</button>
@@ -5314,14 +5316,9 @@
 
     function getUpcomingReminders() {
       return getOrders().filter(function(o) {
-        if (o.orderType === 'Sewa' && o.rentalReturned !== true) {
-          var retDate = o.returnDeadline || addDaysToIso(o.deadline, 3);
-          var diffRet = getDaysUntil(retDate);
-          if (diffRet <= 3) return true;
-        }
-        if (o.status === 'Selesai') return false;
+        if (!o || o.status === 'Selesai') return false;
         var diff = getDaysUntil(o.deadline);
-        return diff >= 0 && diff <= 7;
+        return diff >= 1 && diff <= 7;
       });
     }
 
@@ -5339,20 +5336,28 @@
           navBadge.textContent = String(dueList.length);
         }
         banner.classList.add('show');
-        document.getElementById('reminder-title').textContent = dueList.length + ' Pengingat Jadwal Kirim & Kembali Sewa!';
-        document.getElementById('reminder-desc').textContent = 'Ketuk untuk melihat detail pesanan H-7 & sewa jatuh tempo H+3.';
+        document.getElementById('reminder-title').textContent = dueList.length + ' Pesanan Harus Siap / Diserahkan (H-7 s/d H-1)!';
+        document.getElementById('reminder-desc').textContent = 'Ketuk untuk melihat daftar pesanan H-7 sampai H-1.';
 
         if (sendBrowserNotif && 'Notification' in window && Notification.permission === 'granted') {
           var first = dueList[0];
-          var isSewa = first.orderType === 'Sewa';
-          var label = isSewa
-            ? ('Sewa ' + first.customer + ' (Kembali H+3: ' + (first.returnDeadline || addDaysToIso(first.deadline, 3)) + ')')
-            : (first.customer + ' (' + (getDaysUntil(first.deadline) === 0 ? 'Hari Ini' : 'H-' + getDaysUntil(first.deadline)) + ')');
-          try {
-            new Notification('Pengingat Lalily Flowers', {
-              body: dueList.length + ' jadwal aktif: ' + label + ' - ' + first.item
-            });
-          } catch (err) {}
+          var diff = getDaysUntil(first.deadline);
+          var notifTitle = 'H-' + diff + ' Pesanan Harus Siap / Diserahkan';
+          var notifBody = first.customer + ' — ' + first.item + ' (Jadwal: ' + first.deadline + ')';
+          if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+            navigator.serviceWorker.ready.then(function(reg) {
+              reg.showNotification(notifTitle, {
+                body: notifBody,
+                icon: './icon-192.png',
+                tag: 'lalily-h7-h1',
+                renotify: true
+              });
+            }).catch(function() {});
+          } else {
+            try {
+              new Notification(notifTitle, { body: notifBody, icon: './icon-192.png' });
+            } catch (err) {}
+          }
         }
       } else {
         badge.style.display = 'none';
@@ -5362,16 +5367,55 @@
       updateNotifStatusText();
     }
 
+    function initOneSignalPush() {
+      if (window._oneSignalInitialized) return;
+      window._oneSignalInitialized = true;
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      window.OneSignalDeferred.push(async function(OneSignal) {
+        try {
+          await OneSignal.init({
+            appId: "88a788e7-1daf-4231-9190-07884f25e3ee",
+            serviceWorkerParam: { scope: "./" },
+            serviceWorkerPath: "OneSignalSDKWorker.js"
+          });
+          updateNotifStatusText();
+        } catch (err) {
+          console.warn('OneSignal init:', err);
+        }
+      });
+    }
+
     function requestHpNotification() {
+      initOneSignalPush();
+      if (window.OneSignalDeferred) {
+        window.OneSignalDeferred.push(async function(OneSignal) {
+          try {
+            await OneSignal.Notifications.requestPermission();
+            if (OneSignal.User && OneSignal.User.PushSubscription) {
+              await OneSignal.User.PushSubscription.optIn();
+            }
+            updateNotifStatusText();
+            checkAndTriggerReminders(true);
+            alert('Notifikasi Web Push H-7 s/d H-1 berhasil diaktifkan untuk perangkat ini!');
+            return;
+          } catch (e) {}
+          fallbackRequestBrowserNotif();
+        });
+      } else {
+        fallbackRequestBrowserNotif();
+      }
+    }
+
+    function fallbackRequestBrowserNotif() {
       if (!('Notification' in window)) {
-        alert('Browser HP ini tidak mendukung notifikasi push langsung. Gunakan menu Pengingat di ikon Lonceng kanan atas.');
+        alert('Untuk iPhone/iPad: buka web ini lewat Safari, ketuk Share > Add to Home Screen, lalu buka dari ikon Home Screen.');
         return;
       }
       Notification.requestPermission().then(function(perm) {
         updateNotifStatusText();
         if (perm === 'granted') {
           checkAndTriggerReminders(true);
-          alert('Notifikasi HP berhasil diaktifkan untuk pengingat H-7 & sewa H+3!');
+          alert('Notifikasi HP berhasil diaktifkan khusus pengingat H-7 sampai H-1!');
         }
       });
     }
@@ -5380,11 +5424,11 @@
       var el = document.getElementById('notif-status-text');
       if (!el) return;
       if (!('Notification' in window)) {
-        el.textContent = 'Status: Gunakan ikon lonceng kanan atas untuk cek jadwal H-7 & sewa H+3.';
+        el.textContent = 'Status: Tambahkan ke Layar Utama (Add to Home Screen) Safari agar Web Push aktif.';
         return;
       }
       if (Notification.permission === 'granted') {
-        el.textContent = 'Status: Notifikasi HP Aktif (pengingat H-7 & sewa H+3 otomatis muncul).';
+        el.textContent = 'Status: Notifikasi Web Push Aktif (khusus H-7 sampai H-1 saat layar terkunci).';
       } else if (Notification.permission === 'denied') {
         el.textContent = 'Status: Izin notifikasi diblokir di pengaturan browser HP.';
       } else {
@@ -6973,6 +7017,7 @@
       runQuickCalc();
       calcFormHpp();
       checkAndTriggerReminders(false);
+      initOneSignalPush();
     })();
   </script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" onload="initFirebaseRealtime()"></script>
