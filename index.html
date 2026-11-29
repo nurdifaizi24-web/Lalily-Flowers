@@ -5367,6 +5367,24 @@
       updateNotifStatusText();
     }
 
+    window._oneSignalReadyInstance = null;
+
+    async function syncOneSignalSubscriptionState(OneSignal, triggerAlert) {
+      try {
+        var isGranted = ('Notification' in window && Notification.permission === 'granted') ||
+          Boolean(OneSignal && OneSignal.Notifications && OneSignal.Notifications.permission);
+        if (isGranted && OneSignal && OneSignal.User && OneSignal.User.PushSubscription) {
+          if (!OneSignal.User.PushSubscription.optedIn) {
+            await OneSignal.User.PushSubscription.optIn();
+          }
+        }
+        updateNotifStatusText();
+        checkAndTriggerReminders(Boolean(triggerAlert));
+      } catch (e) {
+        updateNotifStatusText();
+      }
+    }
+
     function initOneSignalPush() {
       if (window._oneSignalInitialized) return;
       window._oneSignalInitialized = true;
@@ -5378,27 +5396,53 @@
             serviceWorkerParam: { scope: "./" },
             serviceWorkerPath: "OneSignalSDKWorker.js"
           });
-          updateNotifStatusText();
+          window._oneSignalReadyInstance = OneSignal;
+          if (OneSignal.User && OneSignal.User.PushSubscription && typeof OneSignal.User.PushSubscription.addEventListener === 'function') {
+            OneSignal.User.PushSubscription.addEventListener('change', function() {
+              updateNotifStatusText();
+            });
+          }
+          await syncOneSignalSubscriptionState(OneSignal, false);
         } catch (err) {
           console.warn('OneSignal init:', err);
+          updateNotifStatusText();
         }
       });
     }
 
-    function requestHpNotification() {
+    async function requestHpNotification() {
       initOneSignalPush();
+      try {
+        var os = window._oneSignalReadyInstance;
+        if (os) {
+          if (os.Notifications && typeof os.Notifications.requestPermission === 'function') {
+            await os.Notifications.requestPermission();
+          }
+          if (os.User && os.User.PushSubscription) {
+            await os.User.PushSubscription.optIn();
+          }
+          await syncOneSignalSubscriptionState(os, true);
+          var subId = os.User && os.User.PushSubscription ? os.User.PushSubscription.id : '';
+          alert('Notifikasi Web Push H-7 s/d H-1 aktif!' + (subId ? ('\nSubscriber ID: ' + subId) : ''));
+          return;
+        }
+      } catch (e) {}
+
       if (window.OneSignalDeferred) {
         window.OneSignalDeferred.push(async function(OneSignal) {
           try {
-            await OneSignal.Notifications.requestPermission();
+            window._oneSignalReadyInstance = OneSignal;
+            if (OneSignal.Notifications && typeof OneSignal.Notifications.requestPermission === 'function') {
+              await OneSignal.Notifications.requestPermission();
+            }
             if (OneSignal.User && OneSignal.User.PushSubscription) {
               await OneSignal.User.PushSubscription.optIn();
             }
-            updateNotifStatusText();
-            checkAndTriggerReminders(true);
-            alert('Notifikasi Web Push H-7 s/d H-1 berhasil diaktifkan untuk perangkat ini!');
+            await syncOneSignalSubscriptionState(OneSignal, true);
+            var subId = OneSignal.User && OneSignal.User.PushSubscription ? OneSignal.User.PushSubscription.id : '';
+            alert('Notifikasi Web Push H-7 s/d H-1 aktif!' + (subId ? ('\nSubscriber ID: ' + subId) : ''));
             return;
-          } catch (e) {}
+          } catch (err) {}
           fallbackRequestBrowserNotif();
         });
       } else {
@@ -5427,8 +5471,16 @@
         el.textContent = 'Status: Tambahkan ke Layar Utama (Add to Home Screen) Safari agar Web Push aktif.';
         return;
       }
+      var os = window._oneSignalReadyInstance;
+      var subId = os && os.User && os.User.PushSubscription ? os.User.PushSubscription.id : '';
+      var optedIn = os && os.User && os.User.PushSubscription ? Boolean(os.User.PushSubscription.optedIn) : false;
+
       if (Notification.permission === 'granted') {
-        el.textContent = 'Status: Notifikasi Web Push Aktif (khusus H-7 sampai H-1 saat layar terkunci).';
+        if (subId && optedIn) {
+          el.textContent = 'Status: Terdaftar di OneSignal (ID: ' + subId.slice(0, 8) + '...) • Push H-7 s/d H-1 Aktif.';
+        } else {
+          el.textContent = 'Status: Izin HP Aktif • Menyinkronkan perangkat ke OneSignal...';
+        }
       } else if (Notification.permission === 'denied') {
         el.textContent = 'Status: Izin notifikasi diblokir di pengaturan browser HP.';
       } else {
