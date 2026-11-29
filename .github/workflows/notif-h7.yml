@@ -1,0 +1,83 @@
+name: Notifikasi Pesanan H-7
+
+on:
+  schedule:
+    - cron: "0 1 * * *" # Otomatis setiap hari pukul 08:00 WIB (01:00 UTC)
+  workflow_dispatch: # Bisa dites manual dari tab Actions GitHub
+
+jobs:
+  kirim-notif-h7:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cek semua pesanan H-7 dan kirim via OneSignal
+        env:
+          ONESIGNAL_APP_ID: "88a788e7-1daf-4231-9190-07884f25e3ee"
+          ONESIGNAL_API_KEY: "${{ secrets.ONESIGNAL_API_KEY }}"
+          FIREBASE_ORDERS_URL: "https://lalily-flowers-default-rtdb.asia-southeast1.firebasedatabase.app/lalily/orders.json"
+        run: |
+          node - <<'EOF'
+          const appId = process.env.ONESIGNAL_APP_ID;
+          const apiKey = process.env.ONESIGNAL_API_KEY;
+          const fbUrl = process.env.FIREBASE_ORDERS_URL;
+
+          function todayWibIso() {
+            const nowWib = new Date(Date.now() + 7 * 3600 * 1000);
+            return nowWib.toISOString().slice(0, 10);
+          }
+
+          function daysUntil(deadlineStr, todayStr) {
+            if (!deadlineStr) return 999;
+            const cleanDate = String(deadlineStr).slice(0, 10);
+            const t0 = new Date(todayStr + "T00:00:00Z").getTime();
+            const t1 = new Date(cleanDate + "T00:00:00Z").getTime();
+            if (Number.isNaN(t0) || Number.isNaN(t1)) return 999;
+            return Math.round((t1 - t0) / 86400000);
+          }
+
+          (async () => {
+            const res = await fetch(fbUrl);
+            const raw = await res.json();
+            const orders = Array.isArray(raw) ? raw.filter(Boolean) : Object.values(raw || {});
+            const today = todayWibIso();
+
+            const h7Orders = orders.filter((o) => {
+              if (!o || o.status === "Selesai") return false;
+              return daysUntil(o.deadline, today) === 7;
+            });
+
+            if (!h7Orders.length) {
+              console.log(`Tidak ada pesanan H-7 untuk tanggal acuan WIB: ${today}`);
+              return;
+            }
+
+            const lines = h7Orders.map((o) => {
+              const nama = o.customer || o.nama || "Pelanggan";
+              const item = o.item || o.produk || "Pesanan";
+              const tgl = String(o.deadline).slice(0, 10);
+              return `${nama} — ${item} (${tgl})`;
+            });
+
+            const payload = {
+              app_id: appId,
+              included_segments: ["Total Subscriptions"],
+              headings: {
+                en: `Pengingat H-7 Lalily Flowers (${h7Orders.length} Pesanan)`
+              },
+              contents: {
+                en: lines.slice(0, 5).join(" | ")
+              }
+            };
+
+            const pushRes = await fetch("https://api.onesignal.com/notifications", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json; charset=utf-8",
+                "Authorization": `Key ${apiKey}`
+              },
+              body: JSON.stringify(payload)
+            });
+
+            const pushJson = await pushRes.json();
+            console.log("Hasil kirim OneSignal:", JSON.stringify(pushJson));
+          })();
+          EOF
