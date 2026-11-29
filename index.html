@@ -2145,102 +2145,122 @@
       </div>
     </section>
 
-    <!-- TAB 6: MENU AKUN (QRIS NOTA, CRM DATABASE, AUDIT LOG, CLOUD & KUNCI APLIKASI) -->
+    <!-- TAB 6: MENU AKUN (TERSTRUKTUR + TOMBOL ATUR AKUN) -->
     <section id="tab-account" class="tab-panel">
+      <!-- BLOK 1: PROFIL TOKO & AKSES CEPAT -->
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px;">
-          <h2 style="margin:0; font-size:16px; color:var(--pink-dark);">Akun &amp; Keamanan</h2>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div style="width:42px; height:42px; border-radius:12px; background:var(--surface-soft); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; color:var(--pink-dark); flex-shrink:0;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/>
+              </svg>
+            </div>
+            <div>
+              <h2 style="margin:0; font-size:16px; color:var(--pink-dark);">Panel Akun &amp; Toko</h2>
+              <div style="font-size:11.5px; color:var(--text-muted);">Kelola keamanan, nota &amp; cadangan data</div>
+            </div>
+          </div>
           <span id="cloud-sync-pill" style="font-size:11px; font-weight:700; padding:4px 9px; border-radius:99px; background:var(--surface-soft); color:var(--text-muted); border:1px solid var(--border); white-space:nowrap;">Lokal</span>
         </div>
-        <p style="margin:0 0 12px; font-size:12px; color:var(--text-muted);">Kelola ID &amp; Password Admin (tersinkronisasi otomatis antar-HP), password menu Keuangan, kunci layar, maupun desain tampilan.</p>
+
         <div id="cred-saved-msg" class="success-banner">Perubahan akun &amp; keamanan berhasil disimpan!</div>
 
         <div class="grid-2">
-          <button type="button" class="btn-primary" style="padding:11px;" onclick="openCredAuthModal()">ID &amp; Password</button>
-          <button type="button" class="btn-sm pink" style="padding:11px; display:flex; align-items:center; justify-content:center; gap:5px;" onclick="logoutApp()">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <button type="button" id="btn-toggle-atur-akun" class="btn-primary" style="padding:11px; display:flex; align-items:center; justify-content:center; gap:6px;" onclick="toggleAturAkunDrawer()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+            </svg>
+            <span id="lbl-toggle-atur-akun">Atur Akun</span>
+          </button>
+          <button type="button" class="btn-sm pink" style="padding:11px; display:flex; align-items:center; justify-content:center; gap:6px;" onclick="logoutApp()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>
             </svg>
             Kunci Aplikasi
           </button>
         </div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
-          <button type="button" class="btn-design-small" onclick="openCloudAccessModal()">hak akses cloud</button>
-          <button type="button" class="btn-design-small" onclick="openDesignAuthModal()">rubah design aplikasi</button>
+        <!-- LACI PENGATURAN AKUN (MUNCUL SAAT KLIK "ATUR AKUN") -->
+        <div id="atur-akun-drawer" style="display:none; margin-top:14px; padding-top:14px; border-top:1px dashed var(--border);">
+          <!-- 1. KEAMANAN & KREDENSIAL -->
+          <div style="background:var(--surface-soft); border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:12px;">
+            <div style="font-size:12.5px; font-weight:800; color:var(--pink-dark); margin-bottom:4px;">1. Keamanan &amp; Kredensial Login</div>
+            <p style="margin:0 0 10px; font-size:11.5px; color:var(--text-muted);">Ubah ID &amp; Password Admin, Password menu Keuangan, serta Password Design.</p>
+            <button type="button" class="btn-primary" style="padding:10px;" onclick="openCredAuthModal()">Ubah ID &amp; Password</button>
+          </div>
+
+          <!-- 2. QRIS & REKENING NOTA DIGITAL -->
+          <div style="background:var(--surface-soft); border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:12px;">
+            <div style="font-size:12.5px; font-weight:800; color:var(--pink-dark); margin-bottom:4px;">2. QRIS &amp; Rekening Nota Digital (E-Receipt)</div>
+            <p style="margin:0 0 10px; font-size:11.5px; color:var(--text-muted);">Tampil otomatis pada Kartu Nota Gambar HD saat dikirim ke pembeli.</p>
+            <div class="photo-upload-box" style="padding:10px; margin-bottom:10px; background:var(--surface);" onclick="document.getElementById('qris-photo-input').click()">
+              <div style="font-size:12px; font-weight:700; color:var(--pink-dark);">Ketuk untuk Upload Gambar QRIS Toko</div>
+              <input type="file" id="qris-photo-input" accept="image/*" style="display:none;" onchange="handleQrisUpload(event)" />
+              <img id="qris-preview-img" class="photo-preview" style="max-height:110px;" alt="QRIS Toko" />
+            </div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <label style="font-size:11.5px;">Info Rekening Transfer / E-Wallet</label>
+              <input type="text" id="bank-info-input" placeholder="Contoh: BCA 1234567890 a.n. Lalily Flowers" />
+            </div>
+            <button type="button" class="btn-sm pink" style="width:100%; padding:10px;" onclick="savePaymentQrisSettings()">Simpan QRIS &amp; Rekening Nota</button>
+          </div>
+
+          <!-- 3. PENGATURAN LANJUTAN & CLOUD -->
+          <div style="background:var(--surface-soft); border:1px solid var(--border); border-radius:14px; padding:12px;">
+            <div style="font-size:12.5px; font-weight:800; color:var(--pink-dark); margin-bottom:8px;">3. Pengaturan Lanjutan &amp; Tampilan</div>
+            <div class="grid-2">
+              <button type="button" class="btn-sm blue" style="padding:10px;" onclick="openCloudAccessModal()">Hak Akses Cloud</button>
+              <button type="button" class="btn-sm pink" style="padding:10px;" onclick="openDesignAuthModal()">Rubah Design</button>
+            </div>
+          </div>
+
+          <!-- MENU KHUSUS OWNER: SINKRONISASI REAL-TIME ANTAR-HP (MUNCUL SAAT LOGIN OWNER) -->
+          <div id="owner-cloud-sync-card" style="display:none; margin-top:12px; background:var(--surface); border:1.5px solid #BDE5D3; border-radius:14px; padding:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+              <strong style="font-size:13.5px; color:var(--pink-dark);">Sinkronisasi Real-Time (Firebase)</strong>
+              <span class="badge badge-selesai">Mode Owner</span>
+            </div>
+            <p style="margin:0 0 10px; font-size:11.5px; color:var(--text-muted);">
+              Tempelkan <strong>firebaseConfig</strong> agar stok, sewa, pesanan, dan kredensial login tersinkron otomatis antar-HP.
+            </p>
+            <div id="firebase-saved-msg" class="success-banner">Konfigurasi Firebase disimpan &amp; sinkronisasi real-time aktif!</div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <label>Tempel Objek firebaseConfig (atau JSON)</label>
+              <textarea id="fb-config-input" rows="4" placeholder='{"apiKey": "...", "databaseURL": "https://....firebasedatabase.app"}' style="font-size:11.5px; font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;"></textarea>
+            </div>
+            <div class="grid-2">
+              <button type="button" class="btn-primary" style="padding:10px;" onclick="saveFirebaseConfigFromUI()">Aktifkan &amp; Sinkron</button>
+              <button type="button" class="btn-sm danger" style="padding:10px;" onclick="clearFirebaseConfig()">Putus Cloud</button>
+            </div>
+            <div id="fb-status-detail" style="font-size:11px; color:var(--text-muted); margin-top:8px;">Status: Belum terhubung ke Firebase (mode lokal HP).</div>
+            <div style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--border);">
+              <button type="button" class="btn-sm" style="width:100%; padding:9px;" onclick="signOutFirebaseAuth()">Keluar Mode Owner (Kembali ke Admin HP)</button>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- FITUR 3: PENGATURAN QRIS & REKENING UNTUK E-RECEIPT GAMBAR HD -->
+      <!-- BLOK 2: OPERASIONAL, CRM & LOG AKTIVITAS -->
       <div class="card">
-        <h3 style="margin:0 0 6px; font-size:15px; color:var(--pink-dark);">QRIS &amp; Rekening Nota Digital (E-Receipt)</h3>
-        <p style="margin:0 0 10px; font-size:12px; color:var(--text-muted);">Upload foto QRIS toko &amp; isi nomor rekening agar otomatis tampil di <strong>Kartu Nota Gambar HD</strong> saat dikirim ke pembeli.</p>
-        <div class="photo-upload-box" style="padding:10px; margin-bottom:10px;" onclick="document.getElementById('qris-photo-input').click()">
-          <div style="font-size:12px; font-weight:700; color:var(--pink-dark);">Ketuk untuk Upload Gambar QRIS Toko</div>
-          <input type="file" id="qris-photo-input" accept="image/*" style="display:none;" onchange="handleQrisUpload(event)" />
-          <img id="qris-preview-img" class="photo-preview" style="max-height:110px;" alt="QRIS Toko" />
-        </div>
-        <div class="form-group" style="margin-bottom:8px;">
-          <label>Info Rekening Transfer / E-Wallet</label>
-          <input type="text" id="bank-info-input" placeholder="Contoh: BCA 1234567890 a.n. Lalily Flowers" />
-        </div>
-        <button type="button" class="btn-sm pink" style="width:100%; padding:10px;" onclick="savePaymentQrisSettings()">Simpan QRIS &amp; Rekening Nota</button>
-      </div>
-
-      <!-- FITUR 6 & 7: DATABASE PELANGGAN CRM & RIWAYAT AKTIVITAS (AUDIT TRAIL) -->
-      <div class="card">
-        <h3 style="margin:0 0 6px; font-size:15px; color:var(--pink-dark);">Database Pelanggan &amp; Log Aktivitas</h3>
-        <p style="margin:0 0 10px; font-size:12px; color:var(--text-muted);">Pantau pelanggan setia (repeat order) dan jejak perubahan pesanan/stok dari HP Owner maupun HP Admin.</p>
+        <h3 style="margin:0 0 4px; font-size:15px; color:var(--pink-dark);">Database Pelanggan &amp; Log Aktivitas</h3>
+        <p style="margin:0 0 12px; font-size:12px; color:var(--text-muted);">Pantau pelanggan setia (repeat order) dan jejak perubahan pesanan atau stok.</p>
         <div class="grid-2">
           <button type="button" class="btn-sm pink" style="padding:11px;" onclick="openCustomerCrmModal()">Data Pelanggan</button>
           <button type="button" class="btn-sm blue" style="padding:11px;" onclick="openAuditLogModal()">Log Aktivitas</button>
         </div>
       </div>
 
-      <!-- MENU KHUSUS OWNER: SINKRONISASI REAL-TIME ANTAR-HP (MUNCUL HANYA SAAT LOGIN OWNER) -->
-      <div id="owner-cloud-sync-card" class="card" style="display:none;">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-          <h2 style="margin:0; font-size:16px; color:var(--pink-dark);">Sinkronisasi Real-Time Antar-HP (Firebase)</h2>
-          <span class="badge badge-selesai">Mode Owner</span>
-        </div>
-        <p style="margin:0 0 10px; font-size:12px; color:var(--text-muted);">
-          Tempelkan <strong>firebaseConfig</strong> dari proyek Firebase Realtime Database agar perubahan stok, sewa, pesanan, dan kredensial login di HP 1 otomatis muncul di HP 2.
-        </p>
-        <div id="firebase-saved-msg" class="success-banner">Konfigurasi Firebase disimpan &amp; sinkronisasi real-time aktif!</div>
-        <div class="form-group" style="margin-bottom:8px;">
-          <label>Tempel Objek firebaseConfig (atau JSON)</label>
-          <textarea id="fb-config-input" rows="5" placeholder='Contoh:
-{
-  apiKey: "...",
-  authDomain: "...",
-  databaseURL: "https://....firebasedatabase.app",
-  projectId: "..."
-}' style="font-size:12px; font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;"></textarea>
-        </div>
-        <div class="grid-2">
-          <button type="button" class="btn-primary" style="padding:11px;" onclick="saveFirebaseConfigFromUI()">Aktifkan &amp; Sinkron</button>
-          <button type="button" class="btn-sm danger" style="padding:11px;" onclick="clearFirebaseConfig()">Putus Cloud (Lokal)</button>
-        </div>
-        <div id="fb-status-detail" style="font-size:11.5px; color:var(--text-muted); margin-top:8px;">Status: Belum terhubung ke Firebase (mode penyimpanan lokal HP).</div>
-        <div style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
-          <button type="button" class="btn-sm" style="width:100%; padding:10px;" onclick="signOutFirebaseAuth()">Keluar Mode Owner (Kembali ke Mode Admin HP)</button>
-        </div>
-      </div>
-
+      <!-- BLOK 3: NOTIFIKASI & CADANGAN DATA -->
       <div class="card">
-        <h3 style="margin:0 0 6px; font-size:15px; color:var(--pink-dark);">Notifikasi Pengingat HP (H-7 &amp; Sewa H+3)</h3>
-        <p style="margin:0 0 12px; font-size:12px; color:var(--text-muted);">Izinkan notifikasi browser/HP agar muncul pemberitahuan otomatis untuk jadwal kirim &amp; jatuh tempo pengembalian sewa.</p>
-        <button type="button" class="btn-sm pink" style="width:100%; padding:11px;" onclick="requestHpNotification()">Aktifkan Notifikasi di HP</button>
+        <h3 style="margin:0 0 4px; font-size:15px; color:var(--pink-dark);">Notifikasi &amp; Cadangan Laporan</h3>
+        <p style="margin:0 0 12px; font-size:12px; color:var(--text-muted);">Aktifkan pengingat H-7 &amp; sewa H+3 di HP, serta unduh rekap data berkala.</p>
+        <button type="button" class="btn-sm pink" style="width:100%; padding:11px; margin-bottom:8px;" onclick="requestHpNotification()">Aktifkan Notifikasi di HP</button>
+        <div class="grid-2">
+          <button type="button" class="btn-sm" style="padding:11px;" onclick="exportCSV()">Excel (.csv)</button>
+          <button type="button" class="btn-sm" style="padding:11px;" onclick="exportJSON()">Backup (.json)</button>
+        </div>
         <div id="notif-status-text" style="font-size:11.5px; color:var(--text-muted); margin-top:8px; text-align:center;"></div>
-      </div>
-
-      <div class="card">
-        <h3 style="margin:0 0 6px; font-size:15px;">Cadangan &amp; Laporan Keuangan</h3>
-        <p style="margin:0 0 12px; font-size:12px; color:var(--text-muted);">Unduh rekap pesanan, sewa &amp; stok secara berkala agar data tetap aman.</p>
-        <div class="grid-2">
-          <button type="button" class="btn-sm pink" style="padding:11px;" onclick="exportCSV()">Download Excel (.csv)</button>
-          <button type="button" class="btn-sm" style="padding:11px;" onclick="exportJSON()">Backup Data (.json)</button>
-        </div>
       </div>
     </section>
   </main>
@@ -4995,6 +5015,16 @@
         if (btn) btn.textContent = 'Lihat';
       }
       return false;
+    }
+
+
+    function toggleAturAkunDrawer() {
+      var drawer = document.getElementById('atur-akun-drawer');
+      var lbl = document.getElementById('lbl-toggle-atur-akun');
+      if (!drawer) return;
+      var isClosed = drawer.style.display === 'none';
+      drawer.style.display = isClosed ? 'block' : 'none';
+      if (lbl) lbl.textContent = isClosed ? 'Tutup Atur Akun' : 'Atur Akun';
     }
 
     function openCredAuthModal() {
