@@ -1593,7 +1593,7 @@
           </div>
         </div>
 
-        <button type="submit" id="btn-login-submit" class="btn-primary" style="margin-top: 6px;" onclick="return handleLogin(event);">Masuk ke Admin</button>
+        <button type="submit" id="btn-login-submit" class="btn-primary" style="margin-top: 6px;" onclick="return handleLogin(event);">Masuk</button>
       </form>
 
       <div class="default-hint" id="login-hint">
@@ -1603,7 +1603,7 @@
     </div>
   </div>
 
-  <!-- LOADING SCREEN 5 DETIK SETELAH LOGIN -->
+  <!-- LOADING SCREEN RANDOM 1-5 DETIK SETELAH LOGIN -->
   <div id="loading-screen" class="loading-screen">
     <div class="bloom-spinner">
       <img id="loading-logo-img" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%23FFF2F6'/%3E%3Ccircle cx='82' cy='46' r='22' fill='%23F5A3C0' stroke='%23C94A78' stroke-width='2'/%3E%3Ccircle cx='82' cy='46' r='7' fill='%23FFFDFD'/%3E%3Ctext x='14' y='66' font-family='Georgia,serif' font-style='italic' font-weight='bold' font-size='26' fill='%23C94A78'%3ELalily%3C/text%3E%3Ctext x='32' y='88' font-family='Georgia,serif' font-style='italic' font-size='18' fill='%23D95384'%3EFlowers%3C/text%3E%3C/svg%3E" alt="Logo Lalily Flowers" style="width:100%; height:100%; object-fit:cover; display:block;" />
@@ -1613,7 +1613,7 @@
     <div class="progress-track">
       <div id="loading-bar" class="progress-fill"></div>
     </div>
-    <div id="loading-countdown" class="loading-timer">5 detik...</div>
+    <div id="loading-countdown" class="loading-timer">Memuat...</div>
   </div>
 
   <!-- HEADER UTAMA (CLEAN HEADER + LIVE STATUS DOT) -->
@@ -2954,6 +2954,43 @@
       measurementId: "G-YWPEG97LGJ"
     };
 
+    function generateUniqueId(prefix, existingList) {
+      var list = Array.isArray(existingList) ? existingList : [];
+      var candidate = '';
+      var attempts = 0;
+      do {
+        var now = new Date();
+        var stamp = String(now.getFullYear()).slice(-2) +
+          String(now.getMonth() + 1).padStart(2, '0') +
+          String(now.getDate()).padStart(2, '0') + '-' +
+          String(now.getHours()).padStart(2, '0') +
+          String(now.getMinutes()).padStart(2, '0') +
+          String(now.getSeconds()).padStart(2, '0');
+        var rand = Math.floor(100 + Math.random() * 900);
+        candidate = prefix + '-' + stamp + '-' + rand;
+        attempts++;
+      } while (attempts < 20 && list.some(function(item) { return item && item.id === candidate; }));
+      return candidate;
+    }
+
+    function drawSafeRoundRect(ctx, x, y, width, height, radius) {
+      if (typeof ctx.roundRect === 'function') {
+        ctx.roundRect(x, y, width, height, radius);
+        return;
+      }
+      var r = Math.min(radius, width / 2, height / 2);
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + width - r, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + r);
+      ctx.lineTo(x + width, y + height - r);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+      ctx.lineTo(x + r, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
     /* ================= FITUR 7: AUDIT LOG / RIWAYAT AKTIVITAS ================= */
     function getAuditLogs() {
       var raw = null;
@@ -3618,7 +3655,7 @@
       // Card Putih
       ctx.fillStyle = '#FFFFFF';
       ctx.beginPath();
-      ctx.roundRect(45, 45, 810, canvas.height - 90, 32);
+      drawSafeRoundRect(ctx, 45, 45, 810, canvas.height - 90, 32);
       ctx.fill();
       ctx.lineWidth = 3;
       ctx.strokeStyle = '#F7D6E0';
@@ -3678,7 +3715,7 @@
       // Box Item
       ctx.fillStyle = '#FFF1F5';
       ctx.beginPath();
-      ctx.roundRect(90, y, 720, 130, 18);
+      drawSafeRoundRect(ctx, 90, y, 720, 130, 18);
       ctx.fill();
       ctx.fillStyle = '#B8426D';
       ctx.font = 'bold 23px sans-serif';
@@ -5004,11 +5041,13 @@
         loadingTimerId = null;
       }
 
+      var randomSeconds = Math.floor(Math.random() * 5) + 1;
+      var duration = randomSeconds * 1000;
+
       if (loader) loader.classList.add('show');
       if (bar) bar.style.width = '0%';
-      if (timerTxt) timerTxt.textContent = '5 detik...';
+      if (timerTxt) timerTxt.textContent = randomSeconds + ' detik...';
 
-      var duration = 5000;
       var startTime = Date.now();
 
       loadingTimerId = setInterval(function() {
@@ -5459,7 +5498,7 @@
       var rentVal = document.getElementById('s-rentable').value === 'true';
       var nameVal = document.getElementById('s-name').value.trim();
       stocks.unshift({
-        id: 'STK-' + Math.floor(100 + Math.random() * 900),
+        id: generateUniqueId('STK', stocks),
         category: catVal,
         name: nameVal,
         qty: qtyVal,
@@ -6327,7 +6366,7 @@
       }
 
       var data = {
-        id: editId || ('LF-' + Math.floor(100 + Math.random() * 900)),
+        id: editId || generateUniqueId('LF', orders),
         customer: document.getElementById('f-customer').value.trim(),
         phone: document.getElementById('f-phone').value.trim(),
         address: document.getElementById('f-address').value.trim(),
