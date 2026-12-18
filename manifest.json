@@ -1,19 +1,19 @@
 {
-  "name": "Lalily Flowers Admin",
-  "short_name": "Lalily Flowers",
-  "start_url": "./index.html",
+  "name": "Lalily Flowers",
+  "short_name": "Lalily",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#FFF8FA",
-  "theme_color": "#E16A93",
-  "orientation": "portrait",
+  "theme_color": "#FFF8FA",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "icon-192-v2.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "icon-512.png",
+      "src": "icon-512-v2.png",
       "sizes": "512x512",
       "type": "image/png"
     }
