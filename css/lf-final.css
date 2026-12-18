@@ -1,0 +1,63 @@
+/* Lalily Flowers v2.0 - gaya komponen baru */
+.lf-readonly{background:#f7f1f4!important;color:#5f4e58}
+.lf-hint{display:block;font-size:11px;color:var(--text-muted);margin-top:5px;line-height:1.4}
+.lf-form-error{color:#b3123f;font-size:12px;font-weight:600;line-height:1.45;margin:6px 0}
+.lf-form-error:empty{display:none}
+.lf-live-summary{background:#fff;border:1px solid #efd4e1;border-radius:16px;padding:12px 14px;margin:4px 0 14px;font-size:13px;box-shadow:0 6px 18px #a63d700d}
+.lf-live-summary>div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;color:#4d3f48}
+.lf-live-summary>div b{color:#2c2229;white-space:nowrap}
+.lf-live-summary .lf-sum-total{border-top:1px solid #f0e1e8;margin-top:4px;padding-top:9px;font-weight:700;font-size:15px}
+.lf-live-summary .lf-sum-total b{color:#a63d70;font-size:17px}
+.lf-live-summary .lf-sum-remain{background:linear-gradient(90deg,#e2156c,#cd1d63);color:#fff;border-radius:11px;padding:9px 11px;margin-top:6px;font-weight:700}
+.lf-live-summary .lf-sum-remain span,.lf-live-summary .lf-sum-remain b{color:#fff}
+.lf-items-box{border:1px dashed #e7bfd2;border-radius:14px;padding:10px 12px;margin-bottom:12px;background:#fffafc}
+.lf-items-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--pink-dark)}
+.lf-items-box small{display:block;color:var(--text-muted);font-size:11px;margin-top:6px}
+.lf-item-row{display:grid;grid-template-columns:minmax(0,1fr) 58px 104px 34px;gap:6px;margin-top:8px;align-items:center}
+.lf-item-row input{min-width:0;padding:9px 8px}
+.lf-item-row button{padding:8px 0!important;min-height:38px}
+@media(max-width:420px){.lf-item-row{grid-template-columns:minmax(0,1fr) 52px 34px}.lf-item-row .lf-item-name{grid-column:1/-1}.lf-item-row .lf-item-price{grid-column:1/2;grid-row:2}.lf-item-row .lf-item-qty{grid-row:2}.lf-item-row button{grid-row:2}}
+.lf-pay-break{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:#74636d;margin-top:6px}
+.lf-pay-pending{margin-top:8px;font-size:11.5px;font-weight:600;color:#9a5a12;background:#fff5e6;border:1px solid #f4dcb5;border-radius:10px;padding:7px 9px}
+.lf-pay-hist{margin-top:10px;border-top:1px dashed #e9d6df;padding-top:8px;font-size:11.5px;color:#5a4b54}
+.lf-pay-hist small{font-weight:700;color:#8b2859!important;margin-bottom:4px}
+.lf-pay-hist div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+.lf-pay-info{background:#fff7fa;border:1px solid #f0d6e2;border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:13px}
+.lf-pay-info div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.lf-bank-panel{display:block}
+.lf-bank-head h3{margin:0 0 4px}
+.lf-sync{font-size:12px;font-weight:700;margin:0 0 6px}
+.lf-sync.ok{color:#2f7a55}.lf-sync.err{color:#b3123f}.lf-sync.wait{color:#8a6a1a}
+.lf-bank-row{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:center;border:1px solid #ead5df;border-radius:16px;padding:12px;margin:12px 0;background:linear-gradient(135deg,#fff,#fff6fa)}
+.lf-bank-row.off{opacity:.62}
+.lf-bank-logo{height:52px;border-radius:12px;background:#fff;border:1px solid #f2e2ea;display:grid;place-items:center;padding:6px;font-weight:800;color:#3a3036;font-size:13px;text-align:center;overflow:hidden}
+.lf-bank-logo img{max-width:100%;max-height:100%;object-fit:contain}
+.lf-bank-meta{min-width:0;overflow-wrap:anywhere}
+.lf-bank-meta strong{display:block;font-size:14px}
+.lf-bank-num{display:block;font-size:18px;font-weight:800;letter-spacing:.3px;color:#2c2229}
+.lf-bank-meta small{display:block;color:var(--text-muted);font-size:12px}
+.lf-bank-tags{display:flex;gap:6px;margin-top:6px}
+.lf-bank-tags em{font-style:normal;font-size:10.5px;font-weight:700;border-radius:20px;padding:3px 8px;background:#f3eef1;color:#6a5862}
+.lf-bank-tags em.pri{background:#fce1ec;color:#a3124f}.lf-bank-tags em.on{background:#e3f4ea;color:#2f7a55}
+.lf-bank-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.lf-bank-actions button{min-height:40px;flex:1 1 auto}
+.lf-bank-form{display:grid;gap:10px;margin:14px 0;padding:14px;border:1px solid #efc9da;border-radius:16px;background:#fff}
+.lf-bank-form h4{margin:0;color:var(--pink-dark)}
+.lf-bank-form label{display:grid;gap:5px;font-size:12px;font-weight:600}
+.lf-bank-msg{font-size:12.5px;font-weight:600;margin-top:10px;min-height:1em}
+.lf-bank-msg.ok{color:#2f7a55}.lf-bank-msg.err{color:#b3123f}.lf-bank-msg.wait{color:#8a6a1a}
+.lf-qris-wrap{margin-bottom:18px;padding-bottom:14px;border-bottom:1px dashed #ead5df}
+.lf-qris-wrap h3{margin:0 0 4px}
+#nota-modal .modal.lf-doc-modal{max-width:640px}
+.lf-doc-head{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}
+.lf-doc-head strong{font-size:16px;color:var(--pink-dark)}
+.lf-doc-head span{font-size:12px;color:var(--text-muted);overflow-wrap:anywhere}
+.lf-doc-status{padding:28px 12px;text-align:center;font-size:13px;color:var(--text-muted);background:#fff7fa;border-radius:14px}
+.lf-doc-status.warn{padding:10px;color:#8a5a12;background:#fff5e6;margin-bottom:8px}
+.lf-doc-status.err{color:#b3123f}
+.lf-doc-img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #f0dbe5;box-shadow:0 8px 24px #a63d7014;background:#fff;-webkit-touch-callout:default}
+.lf-doc-actions{display:grid;gap:8px;margin-top:14px}
+.lf-doc-actions .btn-primary{margin:0}
+.lf-doc-hint{font-size:11px;color:var(--text-muted);text-align:center;margin:10px 0 0}
+.lf-order-card .order-actions button{overflow-wrap:anywhere}
+.lf-order-menu div{flex-wrap:wrap}
